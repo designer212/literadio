@@ -1,0 +1,7 @@
+{
+  "appId": "com.nyasatech1.literadio",
+  "appName": "Lite Radio",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": true }
+}
