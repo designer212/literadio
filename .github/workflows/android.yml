@@ -1,0 +1,32 @@
+# Builds an installable Android APK in the cloud, so you don't need Android Studio.
+# Run it from the repo's Actions tab ("Build Android APK" > Run workflow), then download the APK from the run page.
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Install Capacitor and create Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/android
+          npm install -D @capacitor/cli
+          npx cap add android
+      - name: Allow http streams (MBC Radio 1 and 2)
+        run: sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+      - name: Sync and build
+        run: |
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lite-radio-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
