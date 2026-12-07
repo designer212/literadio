@@ -29,6 +29,32 @@ jobs:
           npm install -D @capacitor/cli
           npx cap add android
 
+      - name: Set Android launcher icon from icons/icon-512.png
+        run: |
+          pip install --quiet Pillow
+          python3 -c '
+          from PIL import Image
+          import os
+
+          src = "icons/icon-512.png"
+          if os.path.exists(src):
+              img = Image.open(src).convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              for folder, px in sizes.items():
+                  out_dir = os.path.join("android/app/src/main/res", folder)
+                  os.makedirs(out_dir, exist_ok=True)
+                  resized = img.resize((px, px), Image.Resampling.LANCZOS)
+                  resized.save(os.path.join(out_dir, "ic_launcher.png"))
+                  resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+                  resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+          '
+
       - name: Allow http streams and add media playback permissions
         run: |
           mkdir -p android/app/src/main/res/xml
